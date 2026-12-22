@@ -8,11 +8,11 @@ its n least suitable cells are released to a temporary class (-1), which
 later classes can take. Cells settled by a class are removed from the
 competition. In the stochastic version, a cell is a candidate only if its
 suitability is >= (rising) or < (falling) a U(0, 1) draw; draws are repeated
-until there are enough candidates or 1000 attempts.
+until there are enough candidates or 1001 attempts (lulcc's counter > 1000).
 
 Provisional: written from the paper's description; the points the paper
 leaves open (which cells count as candidates, the temporary class, the
-1000-attempt cap, the order of ties) were resolved against lulcc's
+cap on attempts, the order of ties) were resolved against lulcc's
 allocate.R and are listed in the README.
 """
 from __future__ import annotations

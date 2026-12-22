@@ -2,5 +2,6 @@
   "metrics": 20,
   "passed": 20,
   "failed": [],
+  "missing": [],
   "accepted": true
 }
