@@ -55,6 +55,7 @@ def main() -> int:
     R = r_wide(args.r_dir)
     P = pd.read_csv(args.py_csv).set_index("seed")
     metrics = [m for m in R.columns if m in P.columns]
+    missing = [m for m in R.columns if m not in P.columns]
 
     rows = []
     for m in metrics:
@@ -80,7 +81,8 @@ def main() -> int:
     res.to_csv(args.outdir / "ensemble_comparison.csv", index=False)
     summary = {"metrics": len(res), "passed": int(res["pass"].sum()),
                "failed": res.loc[~res["pass"], "metric"].tolist(),
-               "accepted": bool(res["pass"].all())}
+               "missing": missing,
+               "accepted": bool(res["pass"].all()) and not missing}
     (args.outdir / "ensemble_summary.json").write_text(json.dumps(summary, indent=2))
 
     pd.set_option("display.width", 200)
@@ -91,7 +93,9 @@ def main() -> int:
     _figure(R, P, args.outdir / "fig_fom_forest_built.png")
     if any(c.startswith("ab_") for c in P.columns):
         _agreement(args.r_dir, P, args.outdir)
-    return 0
+    if missing:
+        print(f"missing from the replication's ensemble: {missing}")
+    return 0 if summary["accepted"] else 1
 
 
 def _published(r_dir: Path, outdir: Path) -> None:

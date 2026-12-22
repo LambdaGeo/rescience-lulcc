@@ -39,7 +39,8 @@ implementations were written, to our knowledge independently, from Verburg et al
 Points the paper leaves open, resolved by reading lulcc's source (Section 4 of the
 article):
 - **Ordered allocation:** which cells are candidates, the temporary class
-  (-1) for released cells, the cap of 1000 random draws, ties kept in cell
+  (-1) for released cells, the cap on random draws (at most 1001, as
+  lulcc stops once its counter passes 1000), ties kept in cell
   order.
 - **Three-map comparison:** the ((n+1)², n+1) table layout, aggregation
   from the top-left corner with partial edge blocks weighted by their valid

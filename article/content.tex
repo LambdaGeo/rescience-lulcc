@@ -53,8 +53,6 @@ Python framework for spatially explicit dynamic models, and its land use package
 \supercite{DisSLUCC:2026}. In the centre are the four stages of the original model
 (Section~\ref{sec:model}), each implemented separately on both sides.
 
-\newpage
-
 The code of the replication is original, and its parts have three origins, shown in the
 right-hand boxes of Fig.~\ref{fig:method}:
 \begin{itemize}
@@ -170,7 +168,7 @@ in the comparison would point at the algorithm rather than at a convention:
     them by quantile, which for this map gives two strata, \{forest, built\} and
     \{other\};
   \item ordered allocation: which cells are candidates, the temporary class for
-    released cells, the limit of 1000 random draws, and ties kept in cell order;
+    released cells, the limit on random draws (at most 1001: lulcc stops once a counter passes 1000), and ties kept in cell order;
   \item three-map comparison: the layout of the table, aggregation blocks anchored at
     the upper-left corner with incomplete edge blocks weighted by their number of
     valid cells, and empty denominators left out of the sums.
@@ -281,7 +279,8 @@ gain of built, and the figure of merit of forest to built for each allocation me
 each of the eight resolutions. A metric passes if the means differ by at most three standard errors of the difference
 (or $10^{-6}$, a floor for metrics with no spread, which no metric reached) and a
 two-sample Kolmogorov--Smirnov test gives $p \geq 0.01$. With 20 tests at that level,
-the chance that at least one fails by chance alone is about 18\%; no correction was
+the chance that at least one fails by chance alone is about 18\% if the tests were
+independent, and probably less, since they share the same runs; no correction was
 applied, and a failure would have been reported and discussed, not removed. The
 criteria are an operational rule of agreement fixed in advance, not a test of
 equivalence: a KS test that does not reject does not show that two distributions are
@@ -316,7 +315,7 @@ The agreement is not an artefact of the comparison. The CLUE-S that runs is the
 component of the installed package, called once per step; from the reference only the
 suitability and the demand are read, never a simulated map; lulcc's map changes at every
 step (12\,733 cells at the first, 436 to 594 at the others), and ours matches the same
-step and not the neighbouring ones. The comparison also fails when it should: changing
+step and not the previous one. The comparison also fails when it should: changing
 one thing at a time makes the final maps differ, by 4\,555 cells for an elasticity of
 0.25 instead of 0.2, 130 for a demand shifted by 100 cells, 45 for a tolerance of 10
 cells instead of 50, 14 for noise of $10^{-4}$ added to the suitability and 6 for a
@@ -374,7 +373,11 @@ ordered allocation. Figure~\ref{fig:agreement} shows the agreement budget, which
 criteria do not cover (Section~\ref{sec:comparison}): over its 64 values the means of the
 two implementations differ by at most $10^{-4}$ of the study area, at most 1.02 standard errors of the difference, and the smallest Kolmogorov--Smirnov $p$ is 0.24. As in the
 original article, the change simulated correctly grows as the resolution coarsens, because
-errors of location within a block cancel.
+errors of location within a block cancel. In 18 of the 20 metrics the replication's mean
+is slightly lower than lulcc's, always within the tolerance; the metrics are not
+independent (the eight figures of merit of each method come from the same 30 maps, and
+the AUCs share the training samples), so the pattern reflects a few shared shifts rather than
+18 independent ones.
 
 The criteria detect a wrong model but not every wrong detail. With an elasticity of 0.25, ten runs of the replication (ten rather than 30, to keep
 the audit short; fewer runs make the test more tolerant) fail seven of the eight
@@ -465,7 +468,7 @@ inside that spread; the AUC of the glm for forest (0.6423) is slightly below the
 the 30 runs (0.6425). The paper used lulcc 1.0 with the R of 2015, our reference lulcc
 1.0.4 on current R, and we did not investigate the difference further. It is not
 unexpected: a value from the same distribution falls outside the range of 30 runs with
-probability 2/31, about 6\%, and at least one of ten does with probability about 49\%.
+probability 2/31, about 6\%, and at least one of ten does with probability about 49\% if the ten were independent.
 
 The paper's Figs.~7 and 8 give no values, but read from the plots they agree with the
 means of our 30 runs of lulcc (Figs.~\ref{fig:fom} and~\ref{fig:agreement}). The figure of
@@ -475,7 +478,7 @@ ordered allocation scores higher than CLUE-S at factors 8 to 64 and lower at 128
 and 256. The
 agreement budget of CLUE-S at the finest resolution adds up to about 0.077 of the study
 area in the paper and 0.076 in our runs, with misses, hits and false alarms of about
-0.025, 0.009 and 0.037 against 0.026, 0.009 and 0.036.
+0.025, 0.009 and 0.037 against 0.025, 0.009 and 0.036.
 
 
 
@@ -519,15 +522,16 @@ not in the model but in the environment around it.
 \section*{Reproducing this replication}
 \sloppy
 
-Code: \url{https://github.com/LambdaGeo/rescience-lulcc}. Reference outputs and the
+Code: \url{https://github.com/LambdaGeo/rescience-lulcc}, archived as v0.1.0
+(\doi{10.5281/zenodo.25533735}). Reference outputs and the
 Docker environment that produces them: \url{https://github.com/LambdaGeo/lulcc-goldens},
 archived as v0.1.0 (\doi{10.5281/zenodo.23866776}).
 With the reference downloaded, \texttt{make env}, then \texttt{make check} (about one
 minute), \texttt{make ensemble} (about 15 minutes) and \texttt{make compare} reproduce
-Tables~\ref{tab:deterministic} and \ref{tab:ensemble} and Figures~\ref{fig:fom}
-and~\ref{fig:agreement};
+Tables~\ref{tab:deterministic}, \ref{tab:ensemble} and \ref{tab:published} and Figures~\ref{fig:fom}
+and~\ref{fig:agreement}, except the last two rows of Table~\ref{tab:deterministic};
 \texttt{make maps} draws Figure~\ref{fig:maps}; \texttt{make audit} (about three
-minutes) runs the checks of Section~\ref{sec:det}, and \texttt{make audit-power} (about 20
+minutes) runs the checks of Section~\ref{sec:det}, including those two rows, and \texttt{make audit-power} (about 20
 minutes) adds the ensemble control of Section~\ref{sec:ens}. Each takes the reference's directory
 as \texttt{GOLDENS=}; \texttt{make platform} records the platform and \texttt{make
 article} builds this PDF. The reference itself is regenerated in lulcc-goldens with
