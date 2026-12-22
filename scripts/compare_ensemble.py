@@ -21,6 +21,15 @@ PAPER = {
     "auc_builtgain": 0.6448,
 }
 
+# All AUCs printed in the paper (its Figs. 5 and 6), for Table 3 of the article:
+# (model, class) -> value. rpart and random forest are lulcc's own runs only.
+PAPER_AUC = {
+    ("glm", "Forest"): 0.6423, ("glm", "Built"): 0.9384, ("glm", "Other"): 0.7276,
+    ("glm", "Gain of built"): 0.6448,
+    ("rpart", "Forest"): 0.6222, ("rpart", "Built"): 0.9158, ("rpart", "Other"): 0.6458,
+    ("rf", "Forest"): 0.6117, ("rf", "Built"): 0.9363, ("rf", "Other"): 0.7074,
+}
+
 
 def r_wide(d: Path) -> pd.DataFrame:
     auc = pd.read_csv(d / "summary_auc.csv")
@@ -78,10 +87,29 @@ def main() -> int:
     cols = ["metric", "mean_R", "sd_R", "mean_py", "sd_py", "diff", "tolerance", "ks_p", "pass"]
     print(res[cols].to_string(index=False, float_format=lambda v: f"{v:.4f}"))
     print(json.dumps(summary, indent=2))
+    _published(args.r_dir, args.outdir)
     _figure(R, P, args.outdir / "fig_fom_forest_built.png")
     if any(c.startswith("ab_") for c in P.columns):
         _agreement(args.r_dir, P, args.outdir)
     return 0
+
+
+def _published(r_dir: Path, outdir: Path) -> None:
+    """Table 3: where each AUC printed in the paper falls in lulcc's own runs."""
+    auc = pd.read_csv(r_dir / "summary_auc.csv")[["model", "label", "auc"]]
+    gain = pd.read_csv(r_dir / "summary_auc_builtgain.csv").assign(label="Gain of built")
+    runs = pd.concat([auc, gain[["model", "label", "auc"]]])
+    rows = []
+    for (model, label), paper in PAPER_AUC.items():
+        r = runs[(runs.model == model) & (runs.label == label)].auc.to_numpy()
+        rows.append({"model": model, "class": label, "paper": paper, "n_R": len(r),
+                     "min_R": r.min(), "max_R": r.max(), "mean_R": r.mean(),
+                     "paper_percentile_in_R": float((r <= paper).mean() * 100),
+                     "inside_range": bool(r.min() <= paper <= r.max())})
+    res = pd.DataFrame(rows)
+    res.to_csv(outdir / "published_values.csv", index=False)
+    print("published AUCs (Table 3):")
+    print(res.to_string(index=False, float_format=lambda v: f"{v:.4f}"))
 
 
 # Labels, colours and stacking order (a at the bottom) as in Fig. 7 of the paper.
