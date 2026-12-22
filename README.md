@@ -87,7 +87,8 @@ runs: built 0.9384 (70th percentile), gain of built 0.6448 (63rd), other
 0.7276 (7th), forest 0.6423 (just below the minimum of the 30 runs,
 0.6425). The regression trees and random forests of Fig. 5, not replicated in
 Python, are checked the same way against lulcc's own 30 runs: all six printed AUCs fall
-inside their range (Table 3 of the article). The paper used lulcc 1.0 in 2015; the
+inside their range (Table 3 of the article,
+`results/published_values.csv`). The paper used lulcc 1.0 in 2015; the
 goldens use 1.0.4 on current R.
 
 ## Still to do
@@ -123,10 +124,16 @@ make audit      # checks of the comparison, Section 8.1 (~3 min)
 make audit-power  # the same plus the ensemble control of Section 8.2 (~20 min)
 make maps       # Fig. 2
 make ensemble   # 30 runs of the replication (~15 min)
-make compare    # acceptance criteria, Table 2, Figs. 3 and 4
+make compare    # acceptance criteria, Tables 2 and 3, Figs. 3 and 4
 make figures    # copy the figures of results/ into article/figures/
 make article    # make figures, then build article/article.pdf
 ```
+
+The targets write into `results/` (and `make figures` into `article/figures/`), over the
+files archived with the article; `git diff results/` then shows what changed. Only run
+times and the platform should differ, and the figures may differ in their font. The
+commands were run with Python 3.12 (the article) and 3.13 (`make env` uses the system
+`python3`).
 
 ## Platform
 

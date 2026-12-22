@@ -107,7 +107,8 @@ def main() -> int:
     pkg = Path(disslucc.__file__).resolve().parent
     dist = metadata.distribution("disslucc")
     dist_pkg = Path(dist.locate_file("disslucc/__init__.py")).resolve().parent
-    report["disslucc"] = {"version": dist.version, "file": str(src)}
+    report["disslucc"] = {"version": dist.version,
+                         "file": src.relative_to(dist_pkg.parent).as_posix()}
     check("provenance: AllocationDClueSLike comes from the installed disslucc package",
           src.is_relative_to(pkg) and pkg == dist_pkg and not src.is_relative_to(ROOT / "src"))
     calls = {"n": 0}
