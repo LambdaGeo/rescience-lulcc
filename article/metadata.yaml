@@ -43,7 +43,7 @@ keywords: rescience c, replication, land use change, CLUE-S, python, R, lulcc, D
 
 code:
   - url: https://github.com/LambdaGeo/rescience-lulcc
-  - doi:
+  - doi: 10.5281/zenodo.25533735
   - swh:
 
 data:
