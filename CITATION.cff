@@ -28,8 +28,8 @@ authors:
     affiliation: Universidade Federal do Maranhão (UFMA)
     orcid: "https://orcid.org/0009-0009-6490-4459"
 license: GPL-3.0-or-later
-version: 0.1.0
-date-released: 2026-12-22
+version: 0.1.1
+date-released: 2026-12-23
 repository-code: "https://github.com/LambdaGeo/rescience-lulcc"
 keywords:
   - replication

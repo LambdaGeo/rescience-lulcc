@@ -13,7 +13,10 @@ replication only; the reference outputs come from
 [doi:10.5281/zenodo.23866776](https://doi.org/10.5281/zenodo.23866776)), generated with
 the original R package.
 
-**Status:** v0.1.0, the version described in the article (`article/article.pdf`).
+**Status:** v0.1.1, the version described in the article (`article/article.pdf`). It adds
+the corrections of a second review to v0.1.0 and changes no result. Every version is
+archived on Zenodo under [doi:10.5281/zenodo.25533734](https://doi.org/10.5281/zenodo.25533734),
+which resolves to the latest.
 DisSLUCC 0.5.0 is used as published; the pieces it lacks live in `src/re_lulcc/` and
 are planned for DisSLUCC 0.6.0 (then v0.2.0 of this repository).
 
